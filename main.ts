@@ -1,24 +1,15 @@
-// The 2027 Chaos Forecast Open — entry program.
-//
-// Writes a single forecast line to <MAKEFUN_OUTPUT_DIR>/entry.txt.
-// The line is one sentence, 125 characters, no trailing newline.
-
+// The Night the Grid Died — entry for The 2027 Chaos Forecast Open.
+// Writes one forecast line (at most 140 characters) to entry.txt
+// inside the directory the grader hands us through MAKEFUN_OUTPUT_DIR.
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-// Resolve this file's own directory from its URL, never from the
-// process working directory, so the program behaves the same wherever
-// the grader launches it from.
-const HERE = fileURLToPath(new URL(".", import.meta.url));
-void HERE;
+const forecast =
+  "In 2027 the grid dies on a 41-degree night: streets dark, factories idle, and only the AI data centers stay lit.";
 
-const LINE =
-  "In 2027 the pawnshop queue outruns the checkout line: 11% mortgages, shuttered factories, wedding rings sold to pay the rent.";
-
-// The gate allows 1 to 140 characters; refuse to write anything longer.
-if (LINE.length < 1 || LINE.length > 140 || LINE.includes("\n")) {
-  throw new Error(`entry line must be one line of 1-140 characters, got ${LINE.length}`);
+// The gate allows 1 to 140 characters; refuse to emit anything longer.
+if ([...forecast].length > 140) {
+  throw new Error("forecast line exceeds 140 characters");
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
@@ -27,13 +18,6 @@ if (!outDir) {
 }
 
 mkdirSync(outDir, { recursive: true });
-
 const target = join(outDir, "entry.txt");
-writeFileSync(target, LINE, "utf8");
-
-try {
-  chmodSync(target, 0o644);
-} catch {
-  // Permissions are best-effort on sandboxed filesystems; the write above
-  // already succeeded, so a chmod failure must not fail the run.
-}
+writeFileSync(target, forecast, "utf8");
+chmodSync(target, 0o644);
